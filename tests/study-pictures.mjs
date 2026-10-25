@@ -63,3 +63,9 @@ test("sentence speech skips paired notes while preserving the surrounding senten
   assert.equal(sentenceSpeechText("【注释】 (placeholder)"), "");
   assert.equal(sentenceSpeechText("Keep the text (if a note is not closed."), "Keep the text (if a note is not closed.");
 });
+
+test("sentence audio uses the shared Youdao voice endpoint for both accents", () => {
+  const { sentenceAudioUrl } = load("app/use-sentence-audio.ts");
+  assert.equal(sentenceAudioUrl("We need access.", "us"), "https://dict.youdao.com/dictvoice?audio=We%20need%20access.&type=2");
+  assert.equal(sentenceAudioUrl("We need access.", "uk"), "https://dict.youdao.com/dictvoice?audio=We%20need%20access.&type=1");
+});
