@@ -24,7 +24,8 @@ export async function loadBook(id: string, origin: string): Promise<Word[]> {
   const book = catalog.find(b => b.id === id);
   if (!book) throw new Error("词书不存在");
   if (!env.BUCKET || !env.ASSETS) throw new Error("词书存储尚未就绪");
-  const key = `wordbooks/${examBooks.has(id)?"v3":"v2"}/${id}.json`;
+  // Older CET4luan_1 caches predate the preserved picture field.
+  const key = `wordbooks/${id==="CET4luan_1"?"v4":examBooks.has(id)?"v3":"v2"}/${id}.json`;
   const cached = await env.BUCKET.get(key);
   if (cached) return cached.json<Word[]>();
   const response = await env.ASSETS.fetch(new Request(`${origin}/wordbooks/${id}.json.gz`));

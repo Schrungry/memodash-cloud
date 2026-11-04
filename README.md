@@ -6,6 +6,7 @@
 
 - ChatGPT 账号登录，个人生词、设置、卡片与复习记录按用户隔离。
 - 81 本词书、153009 个词条预置在服务端，使用 R2 缓存共享词书内容。
+- 词书导入保留原始 `picture` 图片链接；目前四级真题核心词的 1162 个词条包含配图数据。
 - FSRS-6 复习调度、四级评分、每日学习额度与目标保留率设置。
 - 当前卡片附带下一张的只读预取；评分时立即切卡并保存，已展示的卡片保持固定，新到期词放到后续切卡。失效卡片提示手动刷新，保存失败恢复原卡，统计在后台刷新。
 - 学习概览、复习统计、生词本、发音与学习历史。
@@ -40,7 +41,7 @@ node scripts/run-framework.mjs dev --hostname 127.0.0.1
 node node_modules/typescript/bin/tsc --noEmit --incremental false
 node --experimental-strip-types scripts/test-backup.mjs
 node --experimental-strip-types tests/study-session.mjs
-node --test tests/backup-import.mjs tests/import-d1.mjs tests/word-fields.mjs tests/book-catalog.mjs tests/memory.mjs tests/quiz.mjs
+node --test tests/backup-import.mjs tests/import-d1.mjs tests/word-fields.mjs tests/book-catalog.mjs tests/book-images.mjs tests/memory.mjs tests/quiz.mjs
 node scripts/run-framework.mjs build
 ```
 
@@ -65,6 +66,8 @@ node scripts/qa-prefetch.mjs
 开发预览提供仅 loopback 可用的模拟登录。生产身份由 Sites 网关验证并注入，部署时需保留该认证边界。
 
 ## 发布
+
+从原始词书补回预置数据的图片字段，运行 `python scripts/prepare-wordbooks.py --refresh-images`，其他已整理的词条字段保持原样。默认运行复用现有预置文件；刷新会优先读取 `outputs/book-cache` 的原始 ZIP，缺失时下载。
 
 `.openai/hosting.json` 声明 D1 `DB` 和 R2 `BUCKET`，由 Sites 配置。数据库结构变更使用 Drizzle 生成增量 SQL，由 Sites 在发布时应用。
 
