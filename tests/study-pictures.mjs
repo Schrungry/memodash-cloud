@@ -5,6 +5,8 @@ import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import React from "react";
 import ts from "typescript";
+import { gunzipSync } from "node:zlib";
+import { wordPictureUrl } from "../lib/word-pictures.ts";
 
 const require = createRequire(import.meta.url);
 const root = new URL("../", import.meta.url);
@@ -17,15 +19,30 @@ function load(file, dependencies = {}) {
   return exports;
 }
 
-test("ordinary cards show the original picture URL; quiz cards wait until the answer is revealed", t => {
+test("all CET4 pictures keep the original file path on the working HTTPS CDN", () => {
+  const words = JSON.parse(gunzipSync(readFileSync(new URL("public/wordbooks/CET4luan_1.json.gz", root))));
+  assert.equal(words.length, 1162);
+  for (const word of words) {
+    const original = new URL(word.picture), image = new URL(wordPictureUrl(word.picture));
+    assert.equal(image.protocol, "https:");
+    assert.equal(image.hostname, "ydschool-online.nosdn.127.net");
+    assert.equal(image.pathname, original.pathname);
+    assert.equal(image.search, original.search);
+  }
+  assert.equal(wordPictureUrl("https://ydschool-online.nos.netease.com/access.png"), "https://ydschool-online.nosdn.127.net/access.png");
+  assert.equal(wordPictureUrl("https://example.test/image.png"), "https://example.test/image.png");
+  for (const value of [undefined, "", "invalid", "javascript:alert(1)", "http://example.test/image.png"]) assert.equal(wordPictureUrl(value), null);
+});
+
+test("ordinary cards show the original image through its HTTPS CDN; quiz cards wait until the answer is revealed", t => {
   const word = {id: "CET4luan_1:1", bookId: "CET4luan_1", rank: 1, word: "access", definition: "访问", phonetic: "", phoneticUk: "", phrases: [],
     sentences: [{content: "There is no access.", cn: "无法进入。"}], picture: "http://ydschool-online.nos.netease.com/access.png"};
-  const WordPicture = load("app/word-picture.tsx").default;
+  const WordPicture = load("app/word-picture.tsx", {"../lib/word-pictures": {wordPictureUrl}}).default;
   const StudyCard = load("app/study-card.tsx", {"./word-picture": {__esModule: true, default: WordPicture}, "../lib/quiz": require("../lib/quiz.ts")}).default;
   const render = card => renderToStaticMarkup(React.createElement(StudyCard, {
     card: {word, outcomes: Array(4).fill({due: new Date().toISOString()}), ...card}, settings: {autoAudio: false, accent: "us"}, busy: false, onPlay() {}, onRate() {},
   }));
-  assert.match(render({isNew: true}), /<img[^>]+src="http:\/\/ydschool-online\.nos\.netease\.com\/access\.png"/);
+  assert.match(render({isNew: true}), /<img[^>]+src="https:\/\/ydschool-online\.nosdn\.127\.net\/access\.png"/);
   assert.doesNotMatch(render({isNew: true, word: {...word, picture: undefined}}), /<img/);
   t.mock.method(Math, "random", () => 0);
   assert.doesNotMatch(render({isNew: false}), /<img/);
