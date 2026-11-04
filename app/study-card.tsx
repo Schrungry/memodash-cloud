@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Volume2 } from "lucide-react";
 import type { Settings, Word } from "../lib/types";
 import { answerLetterCount, chooseReviewQuestion, matchesClozeAnswer } from "../lib/quiz";
+import WordPicture from "./word-picture";
 
 const labels = ["忘记", "困难", "记得", "轻松"];
 function interval(due: string) {
@@ -67,7 +68,7 @@ export default function StudyCard({card, settings, busy, onPlay, onRate}:{
           {question.choices.map(choice => <button key={choice.choiceIndex} type="button" disabled={flipped || busy} className={`choice-option ${flipped && choice.choiceIndex === question.rightIndex ? "correct" : ""} ${flipped && choice.choiceIndex === selectedChoice && !correct ? "incorrect" : ""}`} onClick={() => choose(choice.choiceIndex)}><span>{choice.choiceIndex}</span>{choice.choice}</button>)}
         </div>}
       </div>}
-      {(!question || flipped) && <div className="word-face"><h2>{card.word.word}</h2><div className="phonetics">{card.word.phonetic && <span>美 /{card.word.phonetic}/</span>}<button className="icon-button" aria-label="播放美式发音" onClick={() => onPlay(card.word.word,"us")}><Volume2 size={19}/></button>{card.word.phoneticUk && <><span>英 /{card.word.phoneticUk}/</span><button className="icon-button" aria-label="播放英式发音" onClick={() => onPlay(card.word.word,"uk")}><Volume2 size={19}/></button></>}</div></div>}
+      {(!question || flipped) && <div className="word-face"><h2>{card.word.word}</h2><div className="phonetics">{card.word.phonetic && <span>美 /{card.word.phonetic}/</span>}<button className="icon-button" aria-label="播放美式发音" onClick={() => onPlay(card.word.word,"us")}><Volume2 size={19}/></button>{card.word.phoneticUk && <><span>英 /{card.word.phoneticUk}/</span><button className="icon-button" aria-label="播放英式发音" onClick={() => onPlay(card.word.word,"uk")}><Volume2 size={19}/></button></>}</div><WordPicture key={card.word.id} word={card.word}/></div>}
       {flipped ? <div className="word-back">
         {question && <div className={`answer-feedback ${correct === true ? "is-correct" : correct === false ? "is-incorrect" : ""}`}><strong>{correct === true ? "答对了" : correct === false ? "再记住一次" : "参考答案"}</strong><span>{question.kind === "cloze" ? question.answer : rightChoice}</span>{question.kind === "choice" && question.explanation && <p>{question.explanation}</p>}{question.kind === "cloze" && <p>{question.sentence.content}{question.sentence.cn ? ` · ${question.sentence.cn}` : ""}</p>}</div>}
         <p className="definition">{card.word.definition || "暂无释义"}</p>
