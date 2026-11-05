@@ -83,7 +83,7 @@ export async function nextCard(uid: string, origin: string, prepared?:PreparedNe
       }
     }
     if (!word) return {word:null, due:remainingDue.length, nextDue:cards.find(c=>c.word_id!==completed?.id&&c.due>now.toISOString())?.due || null, reason:!words.length?"选择词书或添加生词，开始你的第一次学习。":!canReview&&remainingDue.length?"今日复习额度已完成，明天继续。":"当前学习任务已完成，稍后再来看看。"};
-    return {word, version:row?.version || 0, isNew:!row, outcomes:outcomes(row?.data || null,s,now), due:remainingDue.length};
+    return {word, version:row?.version || 0, isNew:!row, difficulty:row ? reviveCard(row.data).difficulty : null, outcomes:outcomes(row?.data || null,s,now), due:remainingDue.length};
   };
   const current=choose(undefined,prepared);
   return current.word?{...current,next:choose({id:current.word.id,isNew:current.isNew})}:current;

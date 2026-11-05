@@ -1,7 +1,7 @@
 import type { Word } from "./types";
 
 export type PreparedCard = {word:null; due?:number; reason?:string; nextDue?:string | null} | {
-  word:Word; version:number; isNew:boolean; outcomes:{due:string}[]; due:number; next?:PreparedCard;
+  word:Word; version:number; isNew:boolean; difficulty:number | null; outcomes:{due:string}[]; due:number; next?:PreparedCard;
 };
 export type VisibleCard = PreparedCard & {cardKey:string; initialRevealed?:boolean; unavailable?:boolean};
 type State = {card:VisibleCard | null; loading:boolean; saving:boolean};

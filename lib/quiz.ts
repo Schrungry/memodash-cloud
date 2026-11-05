@@ -1,6 +1,9 @@
 import type { ExamQuestion, Word } from "./types";
 
-export const REVIEW_QUESTION_PROBABILITY = 0.35;
+export function reviewQuestionProbability(difficulty: number | null) {
+  if (difficulty === null || !Number.isFinite(difficulty)) return 0;
+  return (10 - Math.min(10, Math.max(1, difficulty))) / 9;
+}
 
 export type ReviewQuestion =
   | { kind: "cloze"; prompt: string; answer: string; sentence: {content: string; cn: string} }
@@ -29,8 +32,8 @@ function choiceCandidates(word: Word): Extract<ReviewQuestion, {kind: "choice"}>
   });
 }
 
-export function chooseReviewQuestion(word: Word, isNew: boolean, random = Math.random): ReviewQuestion | null {
-  if (isNew || random() >= REVIEW_QUESTION_PROBABILITY) return null;
+export function chooseReviewQuestion(word: Word, isNew: boolean, difficulty: number | null, random = Math.random): ReviewQuestion | null {
+  if (isNew || random() >= reviewQuestionProbability(difficulty)) return null;
   const cloze = clozeCandidates(word);
   const choice = choiceCandidates(word);
   if (!cloze.length && !choice.length) return null;

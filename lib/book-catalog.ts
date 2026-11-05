@@ -7,6 +7,7 @@ function searchText(text: string) {
 export function matchesBookCategory(book: Book, category: string) {
   if (category === "全部") return true;
   const query = searchText(category);
+  if (category === "高中" && matchesBookCategory(book, "高考")) return true;
   return book.tags.some(tag => searchText(tag) === query) || searchText(book.title).includes(query);
 }
 
@@ -15,5 +16,5 @@ export function matchesBookSearch(book: Book, query: string) {
 }
 
 export function bookCategories(books: Book[]) {
-  return ["全部", "四级", "六级", "考研", "雅思", "托福", "GRE"].filter(category => category === "全部" || books.some(book => matchesBookCategory(book, category)));
+  return ["全部", "小学", "初中", "高中", "四级", "六级", "考研", "雅思", "托福", "GRE"].filter(category => category === "全部" || books.some(book => matchesBookCategory(book, category)));
 }

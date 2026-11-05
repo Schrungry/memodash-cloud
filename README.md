@@ -19,6 +19,9 @@
 - 编辑生词保留学习进度；删除生词同时清除该词的卡片及历史记录，执行前需要在编辑页确认。
 - 「开始学习」角标包含今日剩余新词及复习额度内的到期词；顶部「反馈」链接指向 GitHub Issues。
 - 词书广场显示各词书的已学词数；悬停描述可查看全文，托福 / TOEFL 等中英文分类与搜索名称兼容，空分类自动隐藏。
+- 词书分类包含小学、初中、高中；标题或标签中的「高考」词书归入高中。
+- 有可用例句或考题的复习词按 FSRS 难度线性出题：概率为 `(10 - difficulty) / 9`，难度 1 为 100%、10 为 0%；新词保留普通学习卡片。
+- 填空题获取发音提示后，同时显示与播放口音一致的美式或英式音标；对应音标缺失时显示「暂无音标」。
 
 学习时按空格显示释义，按 1–4 评分。队列顺序为到期复习 → 自定义新词 → 词书新词；词书与生词本仍共享每日新词额度。
 
@@ -42,7 +45,7 @@ node scripts/run-framework.mjs dev --hostname 127.0.0.1
 node node_modules/typescript/bin/tsc --noEmit --incremental false
 node --experimental-strip-types scripts/test-backup.mjs
 node --experimental-strip-types tests/study-session.mjs
-node --test tests/backup-import.mjs tests/import-d1.mjs tests/word-fields.mjs tests/book-catalog.mjs tests/book-images.mjs tests/study-pictures.mjs tests/memory.mjs tests/quiz.mjs
+node --test tests/backup-import.mjs tests/import-d1.mjs tests/word-fields.mjs tests/book-catalog.mjs tests/book-images.mjs tests/study-pictures.mjs tests/study-hints.mjs tests/memory.mjs tests/quiz.mjs
 node scripts/run-framework.mjs build
 ```
 

@@ -5,6 +5,18 @@ import { bookCategories, matchesBookCategory, matchesBookSearch } from "../lib/b
 
 const books = JSON.parse(readFileSync(new URL("../lib/catalog.json", import.meta.url), "utf8"));
 
+test("school categories include their textbooks and place Gaokao books in high school", () => {
+  assert.deepEqual(bookCategories(books).slice(0, 4), ["全部", "小学", "初中", "高中"]);
+  for (const category of ["小学", "初中", "高中"]) {
+    const expected = books.filter(book => book.title.includes(category) || (category === "高中" && book.title.includes("高考")));
+    assert.ok(expected.length > 0);
+    assert.deepEqual(books.filter(book => matchesBookCategory(book, category)), expected);
+  }
+  assert.equal(matchesBookCategory({title: "考试词汇", tags: ["高考"]}, "高中"), true);
+  assert.equal(matchesBookCategory({title: "考试词汇", tags: ["小学"]}, "小学"), true);
+  assert.equal(matchesBookCategory({title: "考试词汇", tags: ["初中"]}, "高中"), false);
+});
+
 test("the Chinese TOEFL category finds both existing TOEFL books", () => {
   assert.deepEqual(books.filter(book => matchesBookCategory(book, "托福")).map(book => [book.id, book.count]), [["TOEFL_2", 9213], ["TOEFL_3", 4264]]);
   assert.ok(bookCategories(books).includes("托福"));

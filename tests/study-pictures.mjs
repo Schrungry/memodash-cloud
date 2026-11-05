@@ -40,7 +40,7 @@ test("ordinary cards show the original image through its HTTPS CDN; quiz cards w
   const WordPicture = load("app/word-picture.tsx", {"../lib/word-pictures": {wordPictureUrl}}).default;
   const StudyCard = load("app/study-card.tsx", {"./word-picture": {__esModule: true, default: WordPicture}, "../lib/quiz": require("../lib/quiz.ts")}).default;
   const render = card => renderToStaticMarkup(React.createElement(StudyCard, {
-    card: {word, outcomes: Array(4).fill({due: new Date().toISOString()}), ...card}, settings: {autoAudio: false, accent: "us"}, busy: false, onPlay() {}, onRate() {},
+    card: {word, difficulty: 1, outcomes: Array(4).fill({due: new Date().toISOString()}), ...card}, settings: {autoAudio: false, accent: "us"}, busy: false, onPlay() {}, onRate() {},
   }));
   assert.match(render({isNew: true}), /<img[^>]+src="https:\/\/ydschool-online\.nosdn\.127\.net\/access\.png"/);
   assert.doesNotMatch(render({isNew: true, word: {...word, picture: undefined}}), /<img/);

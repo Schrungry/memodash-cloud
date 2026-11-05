@@ -12,14 +12,15 @@ function interval(due: string) {
   return minutes < 60 ? `${minutes} 分钟` : minutes < 1440 ? `${Math.round(minutes / 60)} 小时` : `${Math.round(minutes / 1440)} 天`;
 }
 
-type StudyCardData = { word: Word; isNew: boolean; outcomes: {due: string}[]; initialRevealed?: boolean; unavailable?: boolean };
+type StudyCardData = { word: Word; isNew: boolean; difficulty: number | null; outcomes: {due: string}[]; initialRevealed?: boolean; unavailable?: boolean };
 export default function StudyCard({card, settings, busy, onPlay, onRate}:{
   card: StudyCardData; settings: Settings; busy: boolean;
   onPlay: (word: string, accent: "us" | "uk") => void; onRate: (rating: number) => void;
 }) {
   busy=busy||!!card.unavailable;
-  const [question] = useState(() => chooseReviewQuestion(card.word, card.isNew));
+  const [question] = useState(() => chooseReviewQuestion(card.word, card.isNew, card.difficulty));
   const [flipped, setFlipped] = useState(!!card.initialRevealed);
+  const [hintAccent, setHintAccent] = useState<"us" | "uk" | null>(null);
   const [input, setInput] = useState("");
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [correct, setCorrect] = useState<boolean | null>(null);
@@ -54,13 +55,14 @@ export default function StudyCard({card, settings, busy, onPlay, onRate}:{
   }, [flipped, busy, question, reveal, choose, onRate]);
 
   const rightChoice = question?.kind === "choice" ? question.choices.find(choice => choice.choiceIndex === question.rightIndex)?.choice : null;
+  const hintPhonetic = hintAccent === "us" ? card.word.phonetic : card.word.phoneticUk;
   return <>
     <section className="study-card">
       <div className="card-top"><span className="pill">{card.isNew ? "初次见面" : "温故知新"}</span><span>{question ? question.kind === "cloze" ? "例句填空" : "四选一考题" : "先回忆，再揭晓"}</span></div>
       {question && <div className="question-face">
         <span className="question-label">{question.kind === "cloze" ? "补全例句中的单词" : "根据题干，选择正确答案"}</span>
         <p className="question-prompt">{question.prompt}</p>
-        {question.kind === "cloze" && <div className="cloze-support"><p className="question-translation">{question.sentence.cn}</p><div className="cloze-help"><span>答案长度：{answerLetterCount(question.answer)} 个字母</span>{!flipped && <button className="button cloze-audio-hint" type="button" disabled={busy} onClick={() => onPlay(question.answer, settings.accent)}><Volume2 size={15}/> 发音提示</button>}</div></div>}
+        {question.kind === "cloze" && <div className="cloze-support"><p className="question-translation">{question.sentence.cn}</p><div className="cloze-help"><span>答案长度：{answerLetterCount(question.answer)} 个字母</span>{!flipped && <button className="button cloze-audio-hint" type="button" disabled={busy} onClick={() => {setHintAccent(settings.accent); onPlay(card.word.word, settings.accent);}}><Volume2 size={15}/> 发音提示</button>}</div>{hintAccent && !flipped && <p className="cloze-phonetic-hint" aria-live="polite">{hintAccent === "us" ? "美" : "英"} {hintPhonetic ? `/${hintPhonetic}/` : "暂无音标"}</p>}</div>}
         {question.kind === "cloze" ? !flipped && <form className="cloze-form" onSubmit={submitCloze}>
           <label htmlFor="cloze-answer">填写空缺的单词</label>
           <div><input id="cloze-answer" autoComplete="off" spellCheck={false} value={input} onChange={event => setInput(event.target.value)} placeholder="输入答案"/><button className="button primary" disabled={!input.trim() || busy} type="submit">确认答案</button></div>

@@ -5,6 +5,7 @@
 .question-translation{font-size:12px;line-height:1.8;color:#796d5d;white-space:pre-line}
 .cloze-help{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;color:#9d775c;font-size:11px}
 .cloze-audio-hint{padding:6px 10px;gap:6px;color:#9d775c;border-color:#e4d5c3;background:#fffaf4}
+.cloze-phonetic-hint{margin-top:10px;font-size:13px;line-height:1.8;color:#796d5d;overflow-wrap:anywhere}
 .cloze-form{margin-top:25px}
 .cloze-form>label{font-size:11px;color:#8f806c}
 .cloze-form>div{display:flex;align-items:flex-end;gap:11px;max-width:500px}
