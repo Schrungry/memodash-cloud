@@ -24,7 +24,13 @@ function harness(accent, phonetics = {}) {
     useEffect() {},
   };
   const exports = {};
-  const dependencies = {react: hooks, "../lib/quiz": require("../lib/quiz.ts"), "./word-picture": {__esModule: true, default: () => null}};
+  const dependencies = {
+    react: hooks,
+    "../lib/quiz": require("../lib/quiz.ts"),
+    "../lib/sentence-speech": require("../lib/sentence-speech.ts"),
+    "./use-sentence-audio": {useSentenceAudio: () => ({state: null, play() {}})},
+    "./word-picture": {__esModule: true, default: () => null},
+  };
   new Function("require", "exports", compiled)(name => dependencies[name] ?? require(name), exports);
   const calls = [];
   const props = {

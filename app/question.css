@@ -31,4 +31,12 @@
 .answer-feedback.is-correct strong{color:#547a50}
 .answer-feedback.is-incorrect{background:#fcf1eb;border-color:#ecd6c8}
 .answer-feedback.is-incorrect strong{color:#a55c43}
+.sentence-reading{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;gap:8px;overflow-wrap:anywhere}
+.sentence-audio-button{width:32px;height:32px}
+.sentence-audio-button[aria-pressed=true]{color:var(--accent);background:#f5ede2}
+.sentence-reading-text{min-width:0}
+.sentence-translation,.sentence-audio-status{display:block;margin-top:5px;font-size:11px;color:#766b5e}
+.sentence-audio-status{color:var(--accent)}
+.answer-sentence{flex:0 0 100%;align-items:center}
+.answer-sentence p{color:var(--ink);font-size:14px}
 @media(max-width:700px){.question-face{padding:27px 0 22px}.question-prompt{font-size:19px;line-height:1.55}.cloze-support{padding:13px}.cloze-help{align-items:flex-start}.choice-grid{grid-template-columns:1fr;gap:8px}.choice-option{font-size:12px;min-height:47px;padding:10px 12px}.cloze-form>div{flex-wrap:wrap}.cloze-form input{flex:1 0 100%}.cloze-form .button{margin-left:auto}}

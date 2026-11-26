@@ -1,6 +1,8 @@
 import { getChatGPTUser } from "../../chatgpt-auth";
 import { HttpError, overview, nextCard, submitReview, saveSettings, validateSettings, customFor, addWord, updateWord, deleteWord, history, wordHistory, exportBackup, importBackup } from "../../../lib/server";
 import { catalog, loadBook, lookupBookWords } from "../../../lib/books";
+import { synthesizeSentence } from "../../../lib/edge-speech";
+import { maxSentenceLength, sentenceSpeechText, sentenceVoices } from "../../../lib/sentence-speech";
 export const dynamic="force-dynamic";
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{"Cache-Control":"private, no-store","Vary":"Cookie"}});
 async function handle(request:Request, context:{params:Promise<{path:string[]}>}) {
@@ -34,6 +36,17 @@ async function handle(request:Request, context:{params:Promise<{path:string[]}>}
       if(!request.headers.get("content-type")?.startsWith("application/json"))throw new HttpError(415,"请使用 JSON 格式");
       const buffer=new Uint8Array(size);let offset=0;for(const part of parts){buffer.set(part,offset);offset+=part.byteLength;}const raw=new TextDecoder().decode(buffer);
       let body;try{body=JSON.parse(raw);}catch{throw new HttpError(400,"JSON 格式无效");}
+      if(route==="sentence-audio") {
+        const text: unknown = body?.text;
+        const accent: unknown = body?.accent;
+        if (typeof text !== "string" || text.length > maxSentenceLength || (accent !== "us" && accent !== "uk")) {
+          throw new HttpError(400, "例句或发音设置无效");
+        }
+        const spoken = sentenceSpeechText(text);
+        if (!spoken) throw new HttpError(400, "例句中没有可朗读的内容");
+        const audio = await synthesizeSentence(spoken, sentenceVoices[accent], request.signal);
+        return new Response(audio, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "private, no-store" } });
+      }
       if(route==="review")return json(await submitReview(user.userId,body,url.origin));
       if(route==="settings"){const s=validateSettings(body);await saveSettings(user.userId,s);return json({settings:s});}
       if(route==="words")return json(await addWord(user.userId,body));

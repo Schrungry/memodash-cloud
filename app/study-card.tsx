@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Volume2 } from "lucide-react";
+import { Square, Volume2 } from "lucide-react";
 import type { Settings, Word } from "../lib/types";
 import { answerLetterCount, chooseReviewQuestion, matchesClozeAnswer } from "../lib/quiz";
+import { sentenceSpeechText } from "../lib/sentence-speech";
+import { useSentenceAudio } from "./use-sentence-audio";
 import WordPicture from "./word-picture";
 
 const labels = ["忘记", "困难", "记得", "轻松"];
@@ -13,6 +15,37 @@ function interval(due: string) {
 }
 
 type StudyCardData = { word: Word; isNew: boolean; difficulty: number | null; outcomes: {due: string}[]; initialRevealed?: boolean; unavailable?: boolean };
+type Sentence = Word["sentences"][number];
+
+function ExampleSentence({ sentence, id, audio, answer = false }: {
+  sentence: Sentence; id: string; audio: ReturnType<typeof useSentenceAudio>; answer?: boolean;
+}) {
+  const spoken = sentenceSpeechText(sentence.content);
+  const status = audio.state?.id === id ? audio.state.status : undefined;
+  const active = status === "loading" || status === "playing";
+  const label = status === "loading" ? "取消生成例句发音" : status === "playing" ? "停止播放例句" : "播放例句";
+
+  return <div className={answer ? "sentence-reading answer-sentence" : "sentence-reading example"}>
+    <button
+      className="icon-button sentence-audio-button"
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={active}
+      disabled={!spoken}
+      onClick={() => void audio.play(id, spoken)}
+    >
+      {active ? <Square size={14} aria-hidden="true"/> : <Volume2 size={17} aria-hidden="true"/>}
+    </button>
+    <div className="sentence-reading-text">
+      <p lang="en">{sentence.content}</p>
+      {sentence.cn && <span className="sentence-translation">{sentence.cn}</span>}
+      {status === "loading" && <span className="sentence-audio-status" role="status">正在生成发音…</span>}
+      {status === "error" && <span className="sentence-audio-status" role="status">暂时无法播放，请重试。</span>}
+    </div>
+  </div>;
+}
+
 export default function StudyCard({card, settings, busy, onPlay, onRate}:{
   card: StudyCardData; settings: Settings; busy: boolean;
   onPlay: (word: string, accent: "us" | "uk") => void; onRate: (rating: number) => void;
@@ -24,6 +57,7 @@ export default function StudyCard({card, settings, busy, onPlay, onRate}:{
   const [input, setInput] = useState("");
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [correct, setCorrect] = useState<boolean | null>(null);
+  const sentenceAudio = useSentenceAudio(settings.accent);
   const reveal = useCallback(() => {
     if (flipped) return;
     setFlipped(true);
@@ -72,9 +106,9 @@ export default function StudyCard({card, settings, busy, onPlay, onRate}:{
       </div>}
       {(!question || flipped) && <div className="word-face"><h2>{card.word.word}</h2><div className="phonetics">{card.word.phonetic && <span>美 /{card.word.phonetic}/</span>}<button className="icon-button" aria-label="播放美式发音" onClick={() => onPlay(card.word.word,"us")}><Volume2 size={19}/></button>{card.word.phoneticUk && <><span>英 /{card.word.phoneticUk}/</span><button className="icon-button" aria-label="播放英式发音" onClick={() => onPlay(card.word.word,"uk")}><Volume2 size={19}/></button></>}</div><WordPicture key={card.word.id} word={card.word}/></div>}
       {flipped ? <div className="word-back">
-        {question && <div className={`answer-feedback ${correct === true ? "is-correct" : correct === false ? "is-incorrect" : ""}`}><strong>{correct === true ? "答对了" : correct === false ? "再记住一次" : "参考答案"}</strong><span>{question.kind === "cloze" ? question.answer : rightChoice}</span>{question.kind === "choice" && question.explanation && <p>{question.explanation}</p>}{question.kind === "cloze" && <p>{question.sentence.content}{question.sentence.cn ? ` · ${question.sentence.cn}` : ""}</p>}</div>}
+        {question && <div className={`answer-feedback ${correct === true ? "is-correct" : correct === false ? "is-incorrect" : ""}`}><strong>{correct === true ? "答对了" : correct === false ? "再记住一次" : "参考答案"}</strong><span>{question.kind === "cloze" ? question.answer : rightChoice}</span>{question.kind === "choice" && question.explanation && <p>{question.explanation}</p>}{question.kind === "cloze" && <ExampleSentence sentence={question.sentence} id="answer" audio={sentenceAudio} answer/>}</div>}
         <p className="definition">{card.word.definition || "暂无释义"}</p>
-        {card.word.sentences.slice(0,3).map((sentence,i) => <div className="example" key={i}><p>{sentence.content}</p><span>{sentence.cn}</span></div>)}
+        {card.word.sentences.slice(0,3).map((sentence,i) => <ExampleSentence key={i} sentence={sentence} id={`example-${i}`} audio={sentenceAudio}/>)}
         {card.word.phrases.length > 0 && <div className="phrases">{card.word.phrases.slice(0,6).map((phrase,i) => <span key={i}><b>{phrase.content}</b> {phrase.cn}</span>)}</div>}
       </div> : !question && <div className="recall-hint">想一想，这个单词是什么意思？</div>}
       <div className="card-bottom">{flipped ? <span>根据真实的回忆感受，选择一个评分。</span> : <button className={question ? "button" : "button primary"} onClick={reveal}>{question ? "查看答案" : "显示释义"}<kbd>Space</kbd></button>}</div>
